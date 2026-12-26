@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Для тебя</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:Trebuchet MS,sans-serif;color:#604456;background:#f5bfd1}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:18px}
+.screen.active{display:flex}
+.panel{width:min(760px,94vw);min-height:330px;padding:24px;border:6px solid #fff;border-radius:24px;background:#fff7fad9;box-shadow:12px 12px 0 #b97e98}
+.title{font-size:clamp(42px,10vw,92px);cursor:pointer;text-shadow:4px 4px #fff;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+canvas{image-rendering:pixelated;border:6px solid #fff;border-radius:16px;background:#96d4d1;max-width:94vw;touch-action:none}
+.answers{display:grid;gap:12px;width:min(520px,90vw);margin:20px auto}
+.choice,.answer{width:100%;border:0;border-radius:12px;padding:14px 18px;background:#fff;color:#604456;box-shadow:0 5px 0 #d88fa9}
+.choice{cursor:pointer}
+.answer{text-align:left}
+.controls{display:flex;gap:10px;margin-top:10px}
+.controls button{width:84px;height:58px;border:0;border-radius:12px;background:#fff;box-shadow:0 5px 0 #d88fa9;font-size:24px}
+#finalScreen{background:linear-gradient(#91cdd0 0 70%,#c99b7e 70%)}
+.pixelScene{position:relative;width:280px;height:220px}
+.person,.girl,.bear{position:absolute;bottom:20px}
+.person{left:65px;width:58px;height:130px}
+.person:before{content:"";position:absolute;left:13px;width:32px;height:32px;background:#f3b98a;box-shadow:8px 32px 0 8px #6379a8}
+.person:after{content:"";position:absolute;left:5px;top:72px;width:48px;height:58px;background:#6379a8;box-shadow:-10px 58px 0 -7px #5b4b46,20px 58px 0 -7px #5b4b46}
+.girl{right:65px;width:58px;height:130px}
+.girl:before{content:"";position:absolute;left:13px;width:32px;height:32px;background:#f8c7a4;box-shadow:8px 32px 0 8px #b66e85}
+.girl:after{content:"";position:absolute;left:5px;top:72px;width:48px;height:58px;background:#e49db2;box-shadow:-10px 58px 0 -7px #5b4b46,20px 58px 0 -7px #5b4b46}
+.bear{left:20px;bottom:18px;width:58px;height:52px;border-radius:18px;background:#9a6c55;box-shadow:10px -10px 0 -5px #9a6c55,38px -10px 0 -5px #9a6c55}
+.heart{position:absolute;color:#fff;font-size:28px;animation:float 3s infinite}
+.heart:nth-child(1){left:45px;top:10px}.heart:nth-child(2){right:45px;top:0;animation-delay:.7s}.heart:nth-child(3){left:125px;top:-20px;animation-delay:1.4s}
+@keyframes float{50%{transform:translateY(-18px) scale(1.15)}}
+</style>
+</head>
+<body>
+<section class="screen active" id="start">
+  <div class="title" id="startTitle">сегодня ты не один</div>
+</section>
+
+<section class="screen" id="scratch">
+  <div class="panel">
+    <h2>Сотри послание монеткой</h2>
+    <canvas id="scratchCanvas" width="620" height="320"></canvas>
+  </div>
+</section>
+
+<section class="screen" id="questions">
+  <div class="panel">
+    <h2 id="questionText"></h2>
+    <div class="answers" id="answers"></div>
+  </div>
+</section>
+
+<section class="screen" id="game">
+  <h2>Собери 5 сердечек</h2>
+  <canvas id="gameCanvas" width="620" height="360"></canvas>
+  <div class="controls">
+    <button id="leftBtn">◀</button>
+    <button id="jumpBtn">▲</button>
+    <button id="rightBtn">▶</button>
+  </div>
+</section>
+
+<section class="screen" id="finalScreen">
+  <h1>Главный приз — целый год рядом</h1>
+  <div class="pixelScene">
+    <div class="heart">♥</div><div class="heart">♥</div><div class="heart">♥</div>
+    <div class="person"></div><div class="girl"></div><div class="bear"></div>
+  </div>
+  <button class="choice" id="again" style="max-width:220px">Начать заново</button>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+
+$("#startTitle").onclick=()=>{show("#scratch");setupScratch()};
+
+const qs=[
+ {text:"Счастлив ли ты со мной?",options:["Да","Конечно","Больше всего"]},
+ {text:"Чего ты больше всего хочешь в новогоднюю ночь?",text:true},
+ {text:"Какие изменения сделаем в следующем году?",text:true},
+ {text:"Какие общие цели поставим на будущее?",text:true}
+];
+let qi=0;
+
+function renderQuestion(){
+ let q=qs[qi];
+ $("#questionText").textContent=q.text;
+ $("#answers").innerHTML="";
+ if(q.text){
+  let input=document.createElement("input");
+  input.className="answer";
+  input.placeholder="Напиши свой ответ";
+  let next=document.createElement("button");
+  next.className="choice";
+  next.textContent="Далее";
+  next.onclick=()=>{
+   if(input.value.trim()){
+    qi++;
+    qi<qs.length?renderQuestion():startGameScreen();
+   }
+  };
+  $("#answers").append(input,next);
+ }else{
+  q.options.forEach(value=>{
+   let b=document.createElement("button");
+   b.className="choice";
+   b.textContent=value;
+   b.onclick=()=>{qi++;qi<qs.length?renderQuestion():startGameScreen()};
+   $("#answers").append(b);
+  });
+ }
+}
+
+function setupScratch(){
+ let c=$("#scratchCanvas"),ctx=c.getContext("2d");
+ ctx.fillStyle="#ffe8f0";
+ ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="#b57591";
+ ctx.font="30px Trebuchet MS";
+ ctx.textAlign="center";
+ ctx.fillText("Я хочу провести с тобой весь следующий год",c.width/2,150);
+ ctx.fillStyle="#bbbbbb";
+ ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="#777";
+ ctx.font="28px Trebuchet MS";
+ ctx.fillText("СТИРАЙ ПОСЛАНИЕ",c.width/2,165);
+ let drawing=false;
+ function pos(e){
+  let r=c.getBoundingClientRect();
+  let t=e.touches?e.touches[0]:e;
+  return{x:(t.clientX-r.left)*c.width/r.width,y:(t.clientY-r.top)*c.height/r.height};
+ }
+ c.onpointerdown=e=>{drawing=true;c.setPointerCapture(e.pointerId)};
+ c.onpointerup=()=>drawing=false;
+ c.onpointerleave=()=>drawing=false;
+ c.onpointermove=e=>{
+  if(!drawing)return;
+  let p=pos(e);
+  ctx.globalCompositeOperation="destination-out";
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,32,0,Math.PI*2);
+  ctx.fill();
+  ctx.globalCompositeOperation="source-over";
+ };
+ c.ontouchmove=e=>e.preventDefault();
+ setTimeout(()=>{
+  show("#questions");
+  renderQuestion();
+ },8000);
+}
+
+function startGameScreen(){show("#game");startGame()}
+
+function startGame(){
+ const c=$("#gameCanvas"),ctx=c.getContext("2d");
+ let p={x:40,y:296,w:24,h:34,vx:0,vy:0,ground:false};
+ let hearts=[
+  {x:130,y:285,t:false},{x:250,y:220,t:false},{x:390,y:275,t:false},
+  {x:520,y:185,t:false},{x:570,y:310,t:false}
+ ];
+ let keys={},collected=0,ended=false;
+
+ addEventListener("keydown",e=>{
+  if(["ArrowLeft","ArrowRight","ArrowUp"," ","a","d","w"].includes(e.key))e.preventDefault();
+  keys[e.key]=true;
+ });
+ addEventListener("keyup",e=>keys[e.key]=false);
+
+ $("#leftBtn").onpointerdown=()=>keys.ArrowLeft=true;
+ $("#leftBtn").onpointerup=()=>keys.ArrowLeft=false;
+ $("#rightBtn").onpointerdown=()=>keys.ArrowRight=true;
+ $("#rightBtn").onpointerup=()=>keys.ArrowRight=false;
+ $("#jumpBtn").onpointerdown=()=>{if(p.ground)p.vy=-11};
+
+ function loop(){
+  if(ended)return;
+  if(keys.ArrowLeft||keys.a)p.vx=-4;
+  if(keys.ArrowRight||keys.d)p.vx=4;
+  if((keys.ArrowUp||keys.w||keys[" "])&&p.ground)p.vy=-11;
+  p.vx*=.75;
+  p.vy+=.55;
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.ground=false;
+  if(p.y+p.h>330){p.y=296;p.vy=0;p.ground=true}
+  if(p.x<0)p.x=0;
+  if(p.x+p.w>620)p.x=620-p.w;
+
+  ctx.fillStyle="#91ced1";
+  ctx.fillRect(0,0,620,360);
+  ctx.fillStyle="#c99b7e";
+  ctx.fillRect(0,330,620,30);
+  ctx.fillStyle="#88b34a";
+  ctx.fillRect(0,330,620,8);
+  ctx.fillStyle="#604456";
+  ctx.fillRect(p.x,p.y,p.w,p.h);
+  ctx.fillStyle="#ffd0a8";
+  ctx.fillRect(p.x+4,p.y,p.w-8,10);
+
+  hearts.forEach(h=>{
+   if(!h.t){
+    ctx.fillStyle="#f45f94";
+    ctx.font="24px serif";
+    ctx.fillText("♥",h.x,h.y);
+    if(Math.abs(p.x-h.x)<28&&Math.abs(p.y-h.y)<32){
+     h.t=true;
+     collected++;
+    }
+   }
+  });
+
+  ctx.fillStyle="#604456";
+  ctx.font="20px Trebuchet MS";
+  ctx.fillText("сердечки: "+collected+"/5",12,28);
+
+  if(collected===5){
+   ended=true;
+   setTimeout(()=>show("#finalScreen"),500);
+  }else{
+   requestAnimationFrame(loop);
+  }
+ }
+ loop();
+}
+
+$("#again").onclick=()=>location.reload();
+</script>
+</body>
+</html>
