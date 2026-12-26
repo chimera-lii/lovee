@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Для тебя</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;overflow:hidden;background:#f5bfd1;font-family:Trebuchet MS,sans-serif;color:#604456}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+.screen.active{display:flex}
+.panel{width:min(760px,94vw);padding:26px;border:6px solid #fff;border-radius:24px;background:#fff7facf;box-shadow:10px 10px 0 #b97e98}
+.title{font-size:clamp(42px,10vw,92px);cursor:pointer;text-shadow:4px 4px #fff;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+canvas{image-rendering:pixelated;border:6px solid #fff;border-radius:16px;background:#96d4d1;max-width:94vw}
+.answers{display:grid;gap:12px;width:min(520px,90vw);margin:20px auto}
+.choice,.answer{width:100%;border:0;border-radius:12px;padding:14px 18px;background:#fff;color:#604456;box-shadow:0 5px 0 #d88fa9;cursor:pointer}
+.answer{text-align:left}
+.controls{display:flex;gap:10px;margin-top:10px}
+.controls button{width:84px;height:58px;border:0;border-radius:12px;background:#fff;box-shadow:0 5px 0 #d88fa9;font-size:24px}
+#finalScreen{background:linear-gradient(#91cdd0 0 70%,#c99b7e 70%)}
+.pixelScene{position:relative;width:280px;height:220px}
+.person,.girl,.bear{position:absolute;bottom:20px}
+.person{left:65px;width:58px;height:130px}
+.person:before{content:"";position:absolute;left:13px;width:32px;height:32px;background:#f3b98a;box-shadow:8px 32px 0 8px #6379a8}
+.person:after{content:"";position:absolute;left:5px;top:72px;width:48px;height:58px;background:#6379a8;box-shadow:-10px 58px 0 -7px #5b4b46,20px 58px 0 -7px #5b4b46}
+.girl{right:65px;width:58px;height:130px}
+.girl:before{content:"";position:absolute;left:13px;width:32px;height:32px;background:#f8c7a4;box-shadow:8px 32px 0 8px #b66e85}
+.girl:after{content:"";position:absolute;left:5px;top:72px;width:48px;height:58px;background:#e49db2;box-shadow:-10px 58px 0 -7px #5b4b46,20px 58px 0 -7px #5b4b46}
+.bear{left:20px;bottom:18px;width:58px;height:52px;border-radius:18px;background:#9a6c55;box-shadow:10px -10px 0 -5px #9a6c55,38px -10px 0 -5px #9a6c55}
+.heart{position:absolute;color:#fff;font-size:28px;animation:float 3s infinite}
+.heart:nth-child(1){left:45px;top:10px}.heart:nth-child(2){right:45px;top:0;animation-delay:.7s}.heart:nth-child(3){left:125px;top:-20px;animation-delay:1.4s}
+@keyframes float{50%{transform:translateY(-18px) scale(1.15)}}
+</style>
+</head>
+<body>
+
+<section class="screen active" id="start">
+  <div class="title" id="startTitle">сегодня ты не один</div>
+</section>
+
+<section class="screen" id="scratch">
+  <div class="panel">
+    <h2>Сотри монеткой секретное послание</h2>
+    <canvas id="scratchCanvas" width="620" height="320"></canvas>
+  </body>
+</html>
